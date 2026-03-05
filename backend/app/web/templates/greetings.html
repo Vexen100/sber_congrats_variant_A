@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h2 class="mb-1">Greetings</h2>
+      <div class="text-muted">Сгенерированные поздравления</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Список поздравлений</div>
+    <div class="card-body table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Event</th>
+            <th>Client</th>
+            <th>Status</th>
+            <th>Actions</th>
+            <th>Subject</th>
+            <th>Card</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for g in greetings %}
+            <tr>
+              <td>{{ g.id }}</td>
+              <td class="small">
+                <div class="fw-semibold">{{ g.event.title if g.event else g.event_id }}</div>
+                <div class="text-muted">{{ g.event.event_date if g.event else "" }}</div>
+              </td>
+              <td class="small">
+                {% if g.client %}
+                  <div class="fw-semibold">{{ g.client.first_name }} {{ g.client.middle_name or "" }} {{ g.client.last_name }}</div>
+                  <div class="text-muted">segment: {{ g.client.segment }}</div>
+                {% else %}
+                  {{ g.client_id }}
+                {% endif %}
+              </td>
+              <td>
+                {% if g.status == "sent" %}
+                  <span class="badge text-bg-success">sent</span>
+                {% elif g.status == "needs_approval" %}
+                  <span class="badge text-bg-warning">needs approval</span>
+                {% elif g.status == "approved" %}
+                  <span class="badge text-bg-info">approved</span>
+                {% elif g.status == "skipped" %}
+                  <span class="badge text-bg-secondary">skipped</span>
+                {% elif g.status == "rejected" %}
+                  <span class="badge text-bg-dark">rejected</span>
+                {% elif g.status == "error" %}
+                  <span class="badge text-bg-danger">error</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">{{ g.status }}</span>
+                {% endif %}
+              </td>
+              <td class="small">
+                {% if g.status == "needs_approval" %}
+                  <div class="d-flex gap-2">
+                    <form method="post" action="/actions/greetings/{{ g.id }}/approve">
+                      <button class="btn btn-sm btn-success">Approve</button>
+                    </form>
+                    <form method="post" action="/actions/greetings/{{ g.id }}/reject">
+                      <button class="btn btn-sm btn-outline-danger">Reject</button>
+                    </form>
+                  </div>
+                  <div class="text-muted small mt-1">Отправка произойдёт в день события (в регулярном режиме / при запуске агента в этот день).</div>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td class="small">
+                <div class="fw-semibold">{{ g.subject }}</div>
+                <details class="mt-1">
+                  <summary class="text-muted">body</summary>
+                  <pre class="small mb-0" style="white-space: pre-wrap;">{{ g.body }}</pre>
+                </details>
+              </td>
+              <td class="small">
+                {% if g.image_path %}
+                  <img src="/data/{{ g.image_path }}" alt="card" style="max-width: 200px; border-radius: 4px;" />
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
+
+
